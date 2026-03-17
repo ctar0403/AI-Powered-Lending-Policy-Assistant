@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Lending Policy Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #f8f9ff;
+            border-color: #764ba2;
+        }
+        
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .response-box {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .response-box.show {
+            display: block;
+        }
+        
+        .response-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .response-box p {
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            margin-top: 10px;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+        
+        .success {
+            color: #28a745;
+        }
+        
+        .error {
+            color: #dc3545;
+        }
+        
+        .metadata {
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI-Powered Lending Policy Assistant</h1>
+            <p>Upload policy documents and ask questions</p>
+        </div>
+        
+        <div class="content">
+            <!-- Upload Section -->
+            <div class="section">
+                <h2>📄 Upload Policy Document</h2>
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <p>Click to select a file (.txt, .pdf, .docx)</p>
+                    <input type="file" id="fileInput" accept=".txt,.pdf,.docx">
+                </div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="btn" onclick="uploadFile()" id="uploadBtn">Upload Document</button>
+                </div>
+                <div class="loading" id="uploadLoading">Uploading and processing...</div>
+                <div class="response-box" id="uploadResponse"></div>
+            </div>
+            
+            <!-- Question Section -->
+            <div class="section">
+                <h2>❓ Ask a Question</h2>
+                <textarea id="questionInput" placeholder="e.g., Can a borrower with late payment apply again?"></textarea>
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="askQuestion()">Get Answer</button>
+                </div>
+                <div class="loading" id="askLoading">Searching and generating answer...</div>
+                <div class="response-box" id="askResponse"></div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = 'http://localhost:8000/api';
+        
+        // Update file name display
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name;
+            if (fileName) {
+                document.querySelector('.upload-area p').textContent = `Selected: ${fileName}`;
+            }
+        });
+        
+        // Upload file
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file first');
+                return;
+            }
+            
+            const uploadBtn = document.getElementById('uploadBtn');
+            const loading = document.getElementById('uploadLoading');
+            const responseBox = document.getElementById('uploadResponse');
+            
+            uploadBtn.disabled = true;
+            loading.classList.add('show');
+            responseBox.classList.remove('show');
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch(`${API_BASE}/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    responseBox.innerHTML = `
+                        <h3 class="success">✓ Success</h3>
+                        <p><strong>File:</strong> ${data.filename}</p>
+                        <p><strong>Chunks created:</strong> ${data.chunks_created}</p>
+                        <p class="metadata">${data.message}</p>
+                    `;
+                } else {
+                    responseBox.innerHTML = `
+                        <h3 class="error">✗ Error</h3>
+                        <p>${data.detail || 'Upload failed'}</p>
+                    `;
+                }
+                
+                responseBox.classList.add('show');
+            } catch (error) {
+                responseBox.innerHTML = `
+                    <h3 class="error">✗ Error</h3>
+                    <p>Failed to connect to server: ${error.message}</p>
+                `;
+                responseBox.classList.add('show');
+            } finally {
+                uploadBtn.disabled = false;
+                loading.classList.remove('show');
+            }
+        }
+        
+        // Ask question
+        async function askQuestion() {
+            const questionInput = document.getElementById('questionInput');
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                alert('Please enter a question');
+                return;
+            }
+            
+            const loading = document.getElementById('askLoading');
+            const responseBox = document.getElementById('askResponse');
+            
+            loading.classList.add('show');
+            responseBox.classList.remove('show');
+            
+            try {
+                const response = await fetch(`${API_BASE}/ask`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const sources = data.sources.length > 0 
+                        ? `<p class="metadata"><strong>Sources:</strong> ${data.sources.join(', ')}</p>`
+                        : '';
+                    
+                    const tokens = data.token_usage 
+                        ? `<p class="metadata"><strong>Tokens used:</strong> ${data.token_usage.total_tokens}</p>`
+                        : '';
+                    
+                    responseBox.innerHTML = `
+                        <h3>💡 Answer</h3>
+                        <p><strong>Q:</strong> ${data.question}</p>
+                        <p><strong>A:</strong> ${data.answer}</p>
+                        ${sources}
+                        ${tokens}
+                    `;
+                } else {
+                    responseBox.innerHTML = `
+                        <h3 class="error">✗ Error</h3>
+                        <p>${data.detail || 'Failed to get answer'}</p>
+                    `;
+                }
+                
+                responseBox.classList.add('show');
+            } catch (error) {
+                responseBox.innerHTML = `
+                    <h3 class="error">✗ Error</h3>
+                    <p>Failed to connect to server: ${error.message}</p>
+                `;
+                responseBox.classList.add('show');
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+        
+        // Allow Enter key to submit question
+        document.getElementById('questionInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                askQuestion();
+            }
+        });
+    </script>
+</body>
+</html>

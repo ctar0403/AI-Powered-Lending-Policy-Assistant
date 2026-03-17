@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "AI-Powered Lending Policy Assistant",
+    "description": "API collection for testing the Lending Policy Assistant endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["health"]
+        },
+        "description": "Check if the API is running"
+      }
+    },
+    {
+      "name": "Root Endpoint",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8000/",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": [""]
+        },
+        "description": "Get API information and available endpoints"
+      }
+    },
+    {
+      "name": "Upload Document",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "file",
+              "type": "file",
+              "src": "sample_policy.txt",
+              "description": "Policy document to upload (.txt, .pdf, .docx)"
+            }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/upload",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "upload"]
+        },
+        "description": "Upload a policy document for processing"
+      }
+    },
+    {
+      "name": "Ask Question - Late Payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"Can a borrower with late payment apply again?\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/ask",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "ask"]
+        },
+        "description": "Ask about late payment reapplication policy"
+      }
+    },
+    {
+      "name": "Ask Question - Credit Score",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is the minimum credit score required?\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/ask",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "ask"]
+        },
+        "description": "Ask about minimum credit score requirements"
+      }
+    },
+    {
+      "name": "Ask Question - Loan Amount",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is the maximum loan amount available?\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/ask",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "ask"]
+        },
+        "description": "Ask about maximum loan amounts"
+      }
+    },
+    {
+      "name": "Ask Question - Not in Policy",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"question\": \"What is the weather like today?\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/api/ask",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["api", "ask"]
+        },
+        "description": "Test with a question not related to policy (should return 'Information not found in policy.')"
+      }
+    }
+  ]
+}
